@@ -1,7 +1,7 @@
-# ExcludonFinder Web Server
+# Google Cloud Platform Web Server
 
 Django interface for [ExcludonFinder](https://github.com/Alvarosmb/ExcludonFinder) deployed on **Google Cloud Platform**.  
-**Live:** https://excludonfinder-unavarra.com/
+https://excludonfinder-unavarra.com/
 
 ## Key Features
 
