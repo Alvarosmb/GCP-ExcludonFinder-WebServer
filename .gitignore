@@ -1,0 +1,41 @@
+# Datos y archivos grandes
+*.sqlite3
+django_error.log
+.env
+db.sqlite3
+
+# Outputs y media
+output/*
+media/*
+
+# Scripts de ejecución (bioinformática)
+scripts/*
+
+# Archivos de ejemplo y inputs
+staticfiles/rna_analysis/example_files/*
+*.fastq
+*.fasta
+*.fna
+*.gff
+*.gtf
+
+# Instaladores
+*.sh
+!start_gunicorn.sh
+
+# Imágenes
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Backups
+*.backup*
+.backup*

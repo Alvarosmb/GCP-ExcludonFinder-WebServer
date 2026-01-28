@@ -1,0 +1,177 @@
+{% extends "rna_analysis/base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="mb-4">Analysis Status</h2>
+
+    {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> {{ error }}
+        </div>
+        <div class="mt-3">
+            <a href="{% url 'rna_analysis:submit_analysis' %}" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Start New Analysis
+            </a>
+        </div>
+    {% else %}
+        <div id="status-content">
+            {% if job.status == 'queued' %}
+                <div class="loading-container">
+                    <i class="fas fa-clock waiting-icon"></i>
+                    <h3 class="mt-3">Waiting in Queue</h3>
+                    
+                    <div class="queue-info mt-4">
+                        <div class="alert alert-info">
+                            <strong>Queue Position: {{ job.queue_position }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="info-box alert alert-info mt-4">
+                        <i class="fas fa-info-circle"></i>
+                        You are in the queue, and the analysis will start once the previous jobs finish.
+                        Please be patient, as the waiting time depends on:
+                        <ul>
+                            <li>Number of jobs ahead in the queue</li>
+                            <li>Size of queued analysis jobs</li>
+                            <li>Available system resources</li>
+                        </ul>
+                        You can safely close this page and return later - your position will be maintained.
+                    </div>
+                </div>
+
+            {% elif job.status == 'running' %}
+                <div class="loading-container">
+                    <i class="fas fa-spinner fa-spin loading-spinner"></i>
+                    <h3 class="mt-3">Analysis in Progress</h3>
+
+                    <div class="info-box alert alert-info mt-4">
+                        <i class="fas fa-info-circle"></i>
+                        This analysis might take several minutes to complete depending on:
+                        <ul>
+                            <li>Size of RNA-seq files</li>
+                            <li>Genome size</li>
+                            <li>Available system resources</li>
+                        </ul>
+                        You can safely close this page and return later - the analysis will continue running.
+                    </div>
+                </div>
+
+            {% elif job.status == 'completed' %}
+                <div class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle"></i> Analysis completed successfully!
+                </div>
+
+                <div class="mt-4">
+                    <h4>Download Results:</h4>
+                    <div class="d-grid gap-3">
+                        <a href="{{ results.convergent }}"
+                           class="btn btn-primary btn-lg">
+                            <i class="fas fa-download"></i> Convergent Excludons Results
+                        </a>
+                        <a href="{{ results.divergent }}"
+                           class="btn btn-primary btn-lg">
+                            <i class="fas fa-download"></i> Divergent Excludons Results
+                        </a>
+                    </div>
+
+                    <div class="alert alert-warning mt-4">
+                        <i class="fas fa-clock"></i> Important: Results will be available for download for 24 hours
+                    </div>
+                </div>
+
+            {% elif job.status == 'failed' %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> Analysis Failed
+                    {% if job.error_message %}
+                        <div class="error-details mt-3">
+                            <h5>Error Details:</h5>
+                            <pre class="bg-light p-3 rounded">{{ job.error_message }}</pre>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'rna_analysis:submit_analysis' %}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Start New Analysis
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+    }
+
+    .loading-container {
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .loading-spinner {
+        font-size: 3rem;
+        color: #007bff;
+    }
+
+    .waiting-icon {
+        font-size: 3rem;
+        color: #007bff;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .queue-info {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .error-details pre {
+        max-height: 300px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let lastStatus = '{{ job.status }}';
+    console.log('Initial status:', lastStatus);
+
+    function checkStatus() {
+        fetch('/status/{{ job.id }}/progress/')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Status update:', data);
+
+                if (data.status !== lastStatus) {
+                    console.log('Status changed from', lastStatus, 'to', data.status);
+                    window.location.reload();
+                    return;
+                }
+
+                if (data.status === 'running' || data.status === 'queued') {
+                    setTimeout(checkStatus, 5000);
+                }
+            })
+            .catch(error => {
+                console.error('Error checking status:', error);
+                setTimeout(checkStatus, 5000);
+            });
+    }
+
+    if (lastStatus === 'running' || lastStatus === 'queued') {
+        checkStatus();
+    }
+});
+</script>
+{% endblock %}

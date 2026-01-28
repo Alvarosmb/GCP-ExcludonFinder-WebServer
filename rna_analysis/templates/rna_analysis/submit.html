@@ -1,0 +1,241 @@
+{% extends "rna_analysis/base.html" %}
+{% block content %}
+{% load static %}
+
+<!-- Title Box -->
+<div class="title-box text-center mb-4">
+    <p class="lead">ExcludonFinder v1.0 - a web server tool that predicts overlaps between the 5' and 3' UTRs of neighbouring genes by analyzing RNA-seq signal coverage.</p>
+</div>
+
+<div class="form-container">
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+                <p class="mb-0">{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Free Access Statement -->
+    <div class="alert alert-success mb-4">
+        <i class="fas fa-unlock"></i> This website is free and open to all users and there is no login requirement.
+    </div>
+
+    <!-- Example Data Notice -->
+    <div class="alert alert-info mb-4">
+        <i class="fas fa-info-circle"></i> New to ExcludonFinder? Try our example dataset from E. coli K-12 using the "Use Example Input" buttons below. RNA-seq data is synthetic data, the resulting ouptut files do not represent real features.
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="analysis-form">
+        {% csrf_token %}
+        <div class="form-section">
+            <h3>Input Files</h3>
+            <div class="mb-3">
+                <label class="form-label">Job Name</label>
+                {{ form.job_name }}
+                <div class="mt-2">
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="loadExampleJobName()">
+                        <i class="fas fa-vial"></i> Use Example Input
+                    </button>
+                </div>
+                {% if form.job_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.job_name.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Reference Genome (FASTA)</label>
+                {{ form.fasta_file }}
+                <div class="mt-2">
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="useExampleFile('id_fasta_file', 'E.coli_K12_MG1655.fna')">
+                        <i class="fas fa-vial"></i> Use Example Input
+                    </button>
+                </div>
+                <div class="info-text">
+                    <i class="fas fa-info-circle"></i> Accepted formats: .fasta, .fna, .fa, .fas
+                </div>
+                {% if form.fasta_file.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.fasta_file.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Annotations (GFF)</label>
+                {{ form.gff_file }}
+                <div class="mt-2">
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="useExampleFile('id_gff_file', 'E.coli_K12_MG1655.gff')">
+                        <i class="fas fa-vial"></i> Use Example Input
+                    </button>
+                </div>
+                <div class="info-text">
+                    <i class="fas fa-info-circle"></i> Accepted formats: .gff, .gff3, .gtf
+                </div>
+                {% if form.gff_file.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.gff_file.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">RNA-seq Forward Reads (FASTQ)</label>
+                {{ form.fastq_file1 }}
+                <div class="mt-2">
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="useExampleFile('id_fastq_file1', 'test_R1.fastq')">
+                        <i class="fas fa-vial"></i> Use Example Input
+                    </button>
+                </div>
+                <div class="info-text">
+                    <i class="fas fa-info-circle"></i> Accepted formats: .fastq, .fq, .fastq.gz, .fq.gz
+                </div>
+                {% if form.fastq_file1.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.fastq_file1.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">RNA-seq Reverse Reads (FASTQ)</label>
+                {{ form.fastq_file2 }}
+                <div class="mt-2">
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="useExampleFile('id_fastq_file2', 'test_R2.fastq')">
+                        <i class="fas fa-vial"></i> Use Example Input
+                    </button>
+                </div>
+                <div class="info-text">
+                    <i class="fas fa-info-circle"></i> Optional for single-end RNA-seq data
+                </div>
+                {% if form.fastq_file2.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.fastq_file2.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Parameters</h3>
+            <div class="mb-3">
+                <label class="form-label">Coverage Threshold</label>
+                {{ form.threshold }}
+                <div class="info-text">Default: 0.5</div>
+                {% if form.threshold.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.threshold.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <div class="form-check">
+                    {{ form.is_long_reads }}
+                    <label class="form-check-label">Long RNA-seq reads (for Oxford Nanopore sequencing)</label>
+                </div>
+                {% if form.is_long_reads.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.is_long_reads.errors|join:", " }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-play"></i> Start Analysis
+        </button>
+    </form>
+</div>
+
+<style>
+    .title-box {
+        background: linear-gradient(to right, #1F2F2F, #2a4145);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .title-box .lead {
+        margin-bottom: 0;
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+
+    .btn-outline-info {
+        margin-top: 0.5rem;
+    }
+</style>
+
+<script>
+function useExampleFile(fieldId, filename) {
+    const fileInput = document.getElementById(fieldId);
+    const fileUrl = `/static/rna_analysis/example_files/${filename}`;
+    
+    console.log('Attempting to fetch:', fileUrl);
+    
+    fetch(fileUrl)
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            console.log('Blob received:', blob.type, blob.size);
+            
+            // Create a File object from the blob
+            const file = new File([blob], filename, { type: 'application/octet-stream' });
+            console.log('File created:', file.name, file.type, file.size);
+            
+            // Create a DataTransfer object
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            
+            // Update the file input
+            fileInput.files = dataTransfer.files;
+            console.log('File input updated successfully');
+        })
+        .catch(error => {
+            console.error('Detailed error:', {
+                message: error.message,
+                fileUrl: fileUrl,
+                fieldId: fieldId,
+                filename: filename
+            });
+            alert(`Error loading example file: ${error.message}. Please check the browser console for more details.`);
+        });
+}
+
+function loadExampleJobName() {
+    const input = document.getElementById('id_job_name');
+    const timestamp = new Date().getTime();
+    input.value = `example_job_${timestamp}`;
+}
+</script>
+{% endblock %}

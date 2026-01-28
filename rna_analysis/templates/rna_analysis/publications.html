@@ -1,0 +1,61 @@
+{% extends "rna_analysis/base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h2 class="card-title text-center mb-4">Publications</h2>
+                    <div class="publication-item p-4 bg-white rounded shadow-sm">
+                        <div class="citation-box p-3 bg-light rounded">
+                            <p class="citation-text mb-2">
+                                Sanmartín, Á., Iturbe, P., Rodríguez-Beltrán, J., & Lasa, I. (2025).
+                                ExcludonFinder: mapping transcriptional overlaps between neighboring genes.
+                                <em>Nucleic Acids Research</em>, <em>53</em>(14), gkaf686.
+                            </p>
+                            <a href="https://doi.org/10.1093/nar/gkaf686" target="_blank" class="text-decoration-none">
+                                https://doi.org/10.1093/nar/gkaf686
+                                <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <p class="text-muted">
+                            <i class="fas fa-info-circle"></i>
+                            If you use ExcludonFinder in your research, please cite this publication
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .publication-item {
+        border-left: 4px solid #007bff;
+        transition: box-shadow 0.3s ease;
+    }
+    .publication-item:hover {
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+    }
+    .publication-title {
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .authors, .journal {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+    .citation-box {
+        border: 1px solid #dee2e6;
+    }
+    .citation-text {
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+    .card {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+</style>
+{% endblock %}

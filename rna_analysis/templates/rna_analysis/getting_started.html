@@ -1,0 +1,280 @@
+{% extends "rna_analysis/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Title Section -->
+    <div class="title-box text-center mb-4">
+        <h2 class="display-4">Getting Started</h2>
+    </div>
+
+    <!-- Overview Section -->
+    <div class="content-section mb-5">
+        <h3 class="section-title">Overview</h3>
+        <div class="overview-content">
+            <div class="key-points">
+                <p class="lead mb-4">ExcludonFinder identifies overlapping transcription using RNA-seq coverage data.</p>
+
+                <p class="explanation">This approach prioritizes practicality by leveraging RNA-seq data analysis. You can either use your own sequencing data or utilize publicly available datasets, making excludon identification possible across a wide range of bacterial species.</p>
+
+                <div class="algorithm-summary">
+                    <h4 class="mt-4 mb-3">How it works</h4>
+                    <div class="process-card">
+                        <ol>
+                            <li>First, RNA-seq reads are mapped to the provided reference genome</li>
+                            <li>Coverage is calculated for each nucleotide position in the genome</li>
+                            <li>For each gene, transcription boundaries are determined by analyzing coverage drops</li>
+                            <li>When two adjacent genes show overlapping transcription boundaries, they are identified as potential excludons</li>
+                            <li>Results are provided as CSV files containing the coordinates and characteristics of identified excludons</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Files Guide -->
+    <div class="content-section mb-5">
+        <h3 class="section-title">Required Input Files</h3>
+        <p class="mb-4">You'll need three main types of files to analyze your excludons. You can either use your own experimental data or download public data.</p>
+
+        <!-- Using Your Own Data Section -->
+        <div class="data-source-section mb-5">
+            <h4 class="source-title">Option 1: Using Your Own Data</h4>
+            
+            <div class="card guide-card mb-4">
+                <div class="card-body">
+                    <h5>Reference Genome & Annotations</h5>
+                    <p>If you're working with your own genome assembly:</p>
+                    <ul class="guide-list">
+                        <li>Reference genome should be in FASTA format</li>
+                        <li>Genome annotations should be in GFF/GTF format</li>
+                        <li>These can be generated using genome assembly and annotation pipelines such as:
+                            <ul>
+                                <li>SPAdes for genome assembly</li>
+                                <li>Prokka for genome annotation</li>
+                                <li>PGAP (NCBI's Prokaryotic Genome Annotation Pipeline)</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card guide-card">
+                <div class="card-body">
+                    <h5>RNA-seq Data Processing</h5>
+                    <p>If you're starting from your own RNA-seq raw data, ensure you:</p>
+                    <ul class="guide-list">
+                        <li>Have your raw sequencing files in FASTQ format</li>
+                        <li>Process your raw reads using quality control tools such as:
+                            <ul>
+                                <li>FastQC for quality assessment</li>
+                                <li>Trimmomatic or Cutadapt for read trimming</li>
+                                <li>SortMeRNA for rRNA removal (if needed)</li>
+                            </ul>
+                        </li>
+                        <li>Map your processed reads using tools like:
+                            <ul>
+                                <li>HISAT2</li>
+                                <li>Bowtie2</li>
+                                <li>BWA</li>
+                            </ul>
+                        </li>
+                        <li>Convert and sort your mapped reads to BAM format using SAMtools</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Using Public Data Section -->
+        <div class="data-source-section">
+            <h4 class="source-title">Option 2: Using Public Data</h4>
+            
+            <!-- Reference Genome & Annotations -->
+            <div class="card guide-card mb-4">
+                <div class="card-body">
+                    <h5>Reference Genome & Annotations</h5>
+                    <p>You can download these files from NCBI following these steps:</p>
+                    <ol class="guide-steps">
+                        <li>Visit <a href="https://www.ncbi.nlm.nih.gov/" target="_blank">NCBI</a> and go to the Genomes section</li>
+                        <li>Select Assembly to browse available genomes</li>
+                        <li>Find and select your strain of interest</li>
+                        <li>Download both FASTA (genome sequence) and GFF (genome annotations) files</li>
+                    </ol>
+
+                    <div class="screenshot-sequence">
+                        <div class="screenshot-container">
+                            <img src="{% static 'images/ncbi_genomes.png' %}" alt="NCBI Genomes Section" class="img-fluid rounded shadow-sm">
+                            <small class="d-block text-muted mt-2">Navigation to Assembly section in NCBI</small>
+                        </div>
+
+                        <div class="screenshot-container">
+                            <img src="{% static 'images/ncbi_assembly.png' %}" alt="NCBI Assembly Page" class="img-fluid rounded shadow-sm">
+                            <small class="d-block text-muted mt-2">Assembly page showing available genome data</small>
+                        </div>
+
+                        <div class="screenshot-container">
+                            <img src="{% static 'images/ncbi_download.png' %}" alt="Download Options" class="img-fluid rounded shadow-sm">
+                            <small class="d-block text-muted mt-2">Download FASTA and GFF files</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RNA-seq Data -->
+            <div class="card guide-card">
+                <div class="card-body">
+                    <h5>RNA-seq Data</h5>
+                    <p>Public RNA-seq data can be found in NCBI's Sequence Read Archive (SRA):</p>
+                    <ol class="guide-steps">
+                        <li>Go to <a href="https://www.ncbi.nlm.nih.gov/sra" target="_blank">NCBI SRA</a></li>
+                        <li>Search for your organism of interest</li>
+                        <li>Use filters in the left sidebar to find RNA-seq experiments</li>
+                        <li>Download your selected datasets</li>
+                    </ol>
+
+                    <div class="screenshot-container">
+                        <img src="{% static 'images/sra_search.png' %}" alt="SRA Search Interface" class="img-fluid rounded shadow-sm">
+                        <small class="d-block text-muted mt-2">SRA interface showing RNA-seq data filters and search results</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .title-box {
+        background: linear-gradient(to right, #1F2F2F, #2a4145);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        color: #1F2F2F;
+        border-bottom: 2px solid #9DBFC1;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .source-title {
+        color: #2C3E50;
+        border-left: 4px solid #9DBFC1;
+        padding-left: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .content-section {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .guide-card {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .key-points {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .process-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .process-card ol {
+        padding-left: 1.2rem;
+        margin-bottom: 0;
+    }
+
+    .process-card li {
+        margin-bottom: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .guide-list {
+        padding-left: 1.2rem;
+        margin-bottom: 0;
+    }
+
+    .guide-list li {
+        margin-bottom: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .guide-list ul {
+        padding-left: 1.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .guide-steps {
+        padding-left: 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .guide-steps li {
+        margin-bottom: 0.8rem;
+    }
+
+    .screenshot-sequence {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        margin-top: 1.5rem;
+    }
+
+    .screenshot-container {
+        border: 1px solid #dee2e6;
+        padding: 0.5rem;
+        border-radius: 8px;
+        background: white;
+        margin-bottom: 1.5rem;
+    }
+
+    .screenshot-container img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .screenshot-container small {
+        text-align: center;
+        display: block;
+        margin-top: 0.5rem;
+    }
+
+    a {
+        color: #2C3E50;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    a:hover {
+        color: #1F2F2F;
+        text-decoration: underline;
+    }
+
+    .explanation {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .data-source-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
